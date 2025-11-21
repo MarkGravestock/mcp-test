@@ -1,6 +1,8 @@
-caspring:
+spring:
   application:
     name: bookmark-mcp-server
+  main:
+    banner-mode: off
   ai:
     mcp:
       server:
