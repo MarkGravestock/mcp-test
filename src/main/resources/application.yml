@@ -18,5 +18,6 @@ bookmarks:
 
 logging:
   level:
-    org.springframework.ai.mcp: DEBUG
-    com.example.demo: DEBUG
+    root: OFF
+    org.springframework.ai.mcp: OFF
+    com.example.demo: OFF

@@ -51,10 +51,8 @@ class BookmarkService(
                     }
                 }
             }
-            println("Loaded ${bookmarks.size} bookmarks from classpath:$csvPath")
         } catch (e: Exception) {
-            println("Error loading bookmarks: ${e.message}")
-            e.printStackTrace()
+            // Silently fail to avoid polluting stdio MCP transport
         }
     }
 

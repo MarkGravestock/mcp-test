@@ -52,6 +52,32 @@ Before marking any changes as complete:
 
 Never mark work as complete without successfully building and passing all tests.
 
+## Coding Standards
+
+### Version Control and Code Management
+
+- **NEVER comment out code** - Delete unused code completely. Git history preserves the past, so commented code creates clutter without benefit.
+- **Delete, don't disable** - If code is no longer needed, remove it entirely. Trust version control.
+
+### Comments and Documentation
+
+- **Comments explain WHY, not WHAT** - Code should be self-explanatory about what it does. Only add comments to explain the reasoning behind non-obvious decisions.
+- **Prefer meaningful code over comments** - Use clear variable names, function names, and structure instead of adding explanatory comments.
+
+Examples:
+```kotlin
+// Bad: Comment describes what code does
+// Loop through bookmarks and filter by tag
+bookmarks.filter { it.tags.contains(tag) }
+
+// Good: Self-explanatory code, no comment needed
+bookmarks.filter { it.tags.contains(tag) }
+
+// Good: Comment explains why
+// Silently fail to avoid polluting stdio MCP transport
+catch (e: Exception) { }
+```
+
 ## Architecture
 
 ### Layered Structure
@@ -62,8 +88,8 @@ The codebase follows a clean three-layer architecture:
    - `Bookmark.kt`: Contains title, note, url, tags (comma-separated string), and created timestamp
 
 2. **Service Layer** (`service/`): Business logic and data access
-   - `BookmarkService.kt`: Loads bookmarks from CSV at startup using Apache Commons CSV. Provides search by URL or title (exact/partial match)
-   - CSV path is configured via `bookmarks.csv.path` in application.yml
+   - `BookmarkService.kt`: Loads bookmarks from classpath resources at startup using Apache Commons CSV. Provides search by URL or title (exact/partial match)
+   - CSV path is configured via `bookmarks.csv.path` in application.yml (defaults to `export.csv` in resources)
 
 3. **Tool Layer** (`tools/`): MCP-exposed operations
    - `BookmarkTools.kt`: Uses `@McpTool` annotations to expose methods to AI assistants
@@ -81,7 +107,7 @@ The application uses Spring AI's MCP server support:
 
 ### Data Flow
 
-1. On startup (`@PostConstruct`), `BookmarkService` reads `data/export.csv`
+1. On startup (`@PostConstruct`), `BookmarkService` reads `export.csv` from classpath resources
 2. Bookmarks are stored in-memory as a mutable list (no persistence layer)
 3. MCP tools in `BookmarkTools` call `BookmarkService` methods via dependency injection
 4. Results are returned to AI assistants through the MCP protocol
@@ -92,14 +118,15 @@ The application uses Spring AI's MCP server support:
 
 Located at `src/main/resources/application.yml`:
 
+- `spring.main.banner-mode`: Set to `off` to prevent banner from interfering with stdio MCP transport
 - `spring.ai.mcp.server.transport`: Set to `stdio` for MCP communication
 - `spring.ai.mcp.server.annotation.scan.base-packages`: Points to `com.example.demo.tools` for automatic tool discovery
-- `bookmarks.csv.path`: Location of the CSV data file (currently `data/export.csv`)
-- Logging levels set to DEBUG for both Spring AI MCP and application packages
+- `bookmarks.csv.path`: Location of the CSV data file in classpath resources (defaults to `export.csv`)
+- `logging.level.*`: All logging set to `OFF` to avoid polluting stdio stream required for MCP protocol
 
 ### CSV Format
 
-The `data/export.csv` file must have headers: `title`, `note`, `url`, `tags`, `created`
+The `src/main/resources/export.csv` file must have headers: `title`, `note`, `url`, `tags`, `created`
 
 - `url` is required for bookmark loading
 - `tags` should be comma-separated
