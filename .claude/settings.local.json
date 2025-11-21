@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "WebFetch(domain:github.com)",
+      "Bash(./gradlew clean build:*)",
+      "WebFetch(domain:www.danvega.dev)",
+      "Bash(./gradlew test:*)",
+      "Bash(./gradlew bootRun)",
+      "Bash(./gradlew build:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

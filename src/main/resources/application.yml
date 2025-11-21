@@ -1,0 +1,20 @@
+caspring:
+  application:
+    name: bookmark-mcp-server
+  ai:
+    mcp:
+      server:
+        transport: stdio
+        annotation:
+          scan:
+            enabled: true
+            base-packages: com.example.demo.tools
+
+bookmarks:
+  csv:
+    path: export.csv
+
+logging:
+  level:
+    org.springframework.ai.mcp: DEBUG
+    com.example.demo: DEBUG

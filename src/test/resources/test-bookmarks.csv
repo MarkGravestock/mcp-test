@@ -1,0 +1,6 @@
+title,note,url,tags,created
+Test-Driven Development Guide,Essential reading for understanding TDD principles,https://example.com/tdd-guide,"tdd, testing, best-practices",2024-01-15T10:00:00Z
+Domain-Driven Design Fundamentals,Comprehensive guide to DDD patterns,https://example.com/ddd-fundamentals,"ddd, architecture",2024-02-20T14:30:00Z
+Kotlin Coroutines Deep Dive,,https://example.com/kotlin-coroutines,"kotlin, concurrency",2024-03-10T09:15:00Z
+Spring Boot Best Practices,Tips for building production-ready Spring applications,https://example.com/spring-boot-tips,"spring, java",2024-04-05T16:45:00Z
+Microservices Architecture,,https://example.com/microservices,,2024-05-12T11:20:00Z
