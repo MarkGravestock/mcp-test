@@ -78,6 +78,31 @@ bookmarks.filter { it.tags.contains(tag) }
 catch (e: Exception) { }
 ```
 
+### MCP Tool Return Types
+
+- **Always return structured data** - Use data classes/POJOs, not formatted strings
+- **Let Spring AI handle serialization** - The framework automatically converts to JSON
+- **Type safety matters** - Structured data provides compile-time validation and clear contracts
+- **Better for AI** - JSON schema is automatically generated, helping AI assistants understand responses
+
+Examples:
+```kotlin
+// Bad: Manual string formatting
+@McpTool(description = "...")
+fun listBookmarks(): String {
+    return "Found ${bookmarks.size} bookmarks:\n..."
+}
+
+// Good: Structured data class
+@McpTool(description = "...")
+fun listBookmarks(): BookmarksListResult {
+    return BookmarksListResult(
+        count = bookmarks.size,
+        bookmarks = bookmarks.map { ... }
+    )
+}
+```
+
 ## Architecture
 
 ### Layered Structure
@@ -93,7 +118,9 @@ The codebase follows a clean three-layer architecture:
 
 3. **Tool Layer** (`tools/`): MCP-exposed operations
    - `BookmarkTools.kt`: Uses `@McpTool` annotations to expose methods to AI assistants
+   - `BookmarkResponses.kt`: Data classes for structured JSON responses
    - Auto-discovered via package scanning (configured in application.yml)
+   - **Returns structured data, not formatted strings** - Spring AI automatically serializes to JSON
 
 ### MCP Integration
 
@@ -101,9 +128,10 @@ The application uses Spring AI's MCP server support:
 
 - **Transport**: stdio (standard input/output)
 - **Tool Discovery**: Annotation-based scanning in `com.example.demo.tools` package
+- **Response Format**: Structured JSON (POJOs/data classes automatically serialized by Spring AI)
 - **Exposed Tools**:
-  - `listBookmarks()`: Returns all bookmarks with basic info
-  - `getBookmarkDetails(identifier)`: Searches by URL or title, returns detailed bookmark info
+  - `listBookmarks()`: Returns `BookmarksListResult` with count and list of bookmark summaries
+  - `getBookmarkDetails(identifier)`: Returns `BookmarkDetailResult?` with complete bookmark info or null if not found
 
 ### Data Flow
 

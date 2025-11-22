@@ -11,28 +11,21 @@ class BookmarkTools(
 
     @McpTool(
         description = "Lists all bookmarks with their title, URL, and tags. " +
-                "Returns a formatted list of all available bookmarks."
+                "Returns a structured list of all available bookmarks."
     )
-    fun listBookmarks(): String {
+    fun listBookmarks(): BookmarksListResult {
         val bookmarks = bookmarkService.getAllBookmarks()
 
-        if (bookmarks.isEmpty()) {
-            return "No bookmarks found."
-        }
-
-        val result = StringBuilder()
-        result.append("Found ${bookmarks.size} bookmarks:\n\n")
-
-        bookmarks.forEachIndexed { index, bookmark ->
-            result.append("${index + 1}. ${bookmark.title}\n")
-            result.append("   URL: ${bookmark.url}\n")
-            if (bookmark.tags.isNotBlank()) {
-                result.append("   Tags: ${bookmark.tags}\n")
+        return BookmarksListResult(
+            count = bookmarks.size,
+            bookmarks = bookmarks.map { bookmark ->
+                BookmarkSummary(
+                    title = bookmark.title,
+                    url = bookmark.url,
+                    tags = bookmark.getTagsList()
+                )
             }
-            result.append("\n")
-        }
-
-        return result.toString()
+        )
     }
 
     @McpTool(
@@ -40,30 +33,15 @@ class BookmarkTools(
                 "Provide either the full URL or a part of the title to find the bookmark. " +
                 "Returns the title, URL, tags, note/description, and creation date."
     )
-    fun getBookmarkDetails(
-        identifier: String
-    ): String {
-        val bookmark = bookmarkService.findBookmark(identifier)
+    fun getBookmarkDetails(identifier: String): BookmarkDetailResult? {
+        val bookmark = bookmarkService.findBookmark(identifier) ?: return null
 
-        if (bookmark == null) {
-            return "No bookmark found matching: $identifier"
-        }
-
-        val result = StringBuilder()
-        result.append("Bookmark Details:\n\n")
-        result.append("Title: ${bookmark.title}\n")
-        result.append("URL: ${bookmark.url}\n")
-
-        if (bookmark.tags.isNotBlank()) {
-            result.append("Tags: ${bookmark.tags}\n")
-        }
-
-        if (bookmark.note.isNotBlank()) {
-            result.append("Note: ${bookmark.note}\n")
-        }
-
-        result.append("Created: ${bookmark.created}\n")
-
-        return result.toString()
+        return BookmarkDetailResult(
+            title = bookmark.title,
+            url = bookmark.url,
+            tags = bookmark.getTagsList(),
+            note = bookmark.note,
+            created = bookmark.created
+        )
     }
 }
