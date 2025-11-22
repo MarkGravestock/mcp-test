@@ -12,7 +12,7 @@ import kotlin.test.assertTrue
 
 @SpringBootTest
 @TestPropertySource(properties = ["bookmarks.csv.path=test-bookmarks.csv"])
-class BookmarkToolsStructuredTest {
+class BookmarkToolsComponentTest {
 
     @Autowired
     private lateinit var bookmarkTools: BookmarkTools

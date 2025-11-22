@@ -1,16 +1,21 @@
+server:
+  port: 8080
+  shutdown: graceful
+
 spring:
+  lifecycle:
+    timeout-per-shutdown-phase: 5s
   application:
     name: bookmark-mcp-server
-  main:
-    banner-mode: off
   ai:
     mcp:
       server:
-        transport: stdio
-        annotation:
-          scan:
-            enabled: true
-            base-packages: com.example.demo.tools
+        name: bookmark-mcp-server
+        version: 1.0.0
+        type: SYNC
+        keep-alive-interval: 30s
+        stdio: false
+
 
 bookmarks:
   csv:
@@ -18,6 +23,6 @@ bookmarks:
 
 logging:
   level:
-    root: OFF
-    org.springframework.ai.mcp: OFF
-    com.example.demo: OFF
+    root: INFO
+    org.springframework.ai.mcp: DEBUG
+    com.example.demo: DEBUG

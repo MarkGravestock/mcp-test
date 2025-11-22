@@ -12,7 +12,7 @@ import jakarta.annotation.PostConstruct
 
 @Service
 class BookmarkService(
-    @Value("\${bookmarks.csv.path:export.csv}")
+    @Value("\${bookmarks.csv.path:bookmarks.csv}")
     private val csvPath: String,
     private val resourceLoader: ResourceLoader
 ) {
@@ -20,39 +20,37 @@ class BookmarkService(
 
     @PostConstruct
     fun loadBookmarks() {
-        try {
-            val resource = resourceLoader.getResource("classpath:$csvPath")
-            val reader = InputStreamReader(resource.inputStream)
-            val csvParser = CSVParser(reader, CSVFormat.DEFAULT.builder()
+        val resource = resourceLoader.getResource("classpath:$csvPath")
+        val reader = InputStreamReader(resource.inputStream)
+        val csvParser = CSVParser(
+            reader, CSVFormat.DEFAULT.builder()
                 .setHeader()
                 .setSkipHeaderRecord(true)
-                .build())
+                .build()
+        )
 
-            csvParser.use { parser ->
-                parser.forEach { record ->
-                    val title = record.get("title") ?: ""
-                    val note = record.get("note") ?: ""
-                    val url = record.get("url") ?: ""
-                    val tags = record.get("tags") ?: ""
-                    val createdStr = record.get("created") ?: ""
+        csvParser.use { parser ->
+            parser.forEach { record ->
+                val title = record.get("title") ?: ""
+                val note = record.get("note") ?: ""
+                val url = record.get("url") ?: ""
+                val tags = record.get("tags") ?: ""
+                val createdStr = record.get("created") ?: ""
 
-                    val created = if (createdStr.isNotBlank()) {
-                        try {
-                            Instant.parse(createdStr)
-                        } catch (e: Exception) {
-                            Instant.now()
-                        }
-                    } else {
+                val created = if (createdStr.isNotBlank()) {
+                    try {
+                        Instant.parse(createdStr)
+                    } catch (_: Exception) {
                         Instant.now()
                     }
+                } else {
+                    Instant.now()
+                }
 
-                    if (url.isNotBlank()) {
-                        bookmarks.add(Bookmark(title, note, url, tags, created))
-                    }
+                if (url.isNotBlank()) {
+                    bookmarks.add(Bookmark(title, note, url, tags, created))
                 }
             }
-        } catch (e: Exception) {
-            // Silently fail to avoid polluting stdio MCP transport
         }
     }
 
@@ -63,8 +61,8 @@ class BookmarkService(
     fun findBookmark(identifier: String): Bookmark? {
         return bookmarks.find {
             it.url.equals(identifier, ignoreCase = true) ||
-            it.title.equals(identifier, ignoreCase = true) ||
-            it.title.contains(identifier, ignoreCase = true)
+                    it.title.equals(identifier, ignoreCase = true) ||
+                    it.title.contains(identifier, ignoreCase = true)
         }
     }
 }

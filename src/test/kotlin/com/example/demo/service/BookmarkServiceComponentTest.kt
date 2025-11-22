@@ -1,6 +1,5 @@
 package com.example.demo.service
 
-import com.example.demo.model.Bookmark
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
@@ -12,7 +11,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * Integration tests for BookmarkService that explain the domain problems being solved.
+ * Component tests for BookmarkService that explain the domain problems being solved.
  *
  * DOMAIN CONTEXT:
  * Users accumulate bookmarks over time from various sources (articles, tutorials, documentation).
@@ -22,7 +21,7 @@ import kotlin.test.assertTrue
  */
 @SpringBootTest
 @TestPropertySource(properties = ["bookmarks.csv.path=test-bookmarks.csv"])
-class BookmarkServiceIntegrationTest {
+class BookmarkServiceComponentTest {
 
     @Autowired
     private lateinit var bookmarkService: BookmarkService
