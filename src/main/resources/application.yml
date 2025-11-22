@@ -19,7 +19,7 @@ spring:
 
 bookmarks:
   csv:
-    path: export.csv
+    path: bookmarks.csv
 
 logging:
   level:

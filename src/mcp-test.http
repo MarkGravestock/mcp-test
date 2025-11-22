@@ -1,3 +1,24 @@
 ### GET request to example server
-GET http://localhost:8080
+POST http://localhost:8080//mcp/message?sessionId=16030a9d-998e-4a67-96c8-877b08f5902e
+Content-Type: application/json
+
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "initialize",
+  "params": {}
+}
 ###
+### GET request to example server
+POST http://localhost:8080/mcp/message?sessionId=28db5edf-9fa7-453c-ac85-403f42ac361f
+Content-Type: application/json
+
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "method": "tools/list",
+  "params": {}
+}
+####
+
+GET http://localhost:8080/sse
